@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# generated outputs from a haql-emission run
+demo_emission/
+emissions-pack.json
+emissions-pack.html
+allowance-position.csv
+
+# signing material — never commit
+seed.key
+keypair.txt
+*.attest.json
+inspection.zip
+*.zip

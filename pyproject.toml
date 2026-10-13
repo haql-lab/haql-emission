@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "haql-emission"
+description = "Emissions MRV packager for GHG reporting schemes. Activity-to-inventory mass balance, flare and vent quantification, reporting coverage and EU ETS allowance position from activity, flare, vent and monitoring exports. Offline, no AI, findings traceable to the row."
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["version"]
+authors = [{ name = "haql" }]
+license = { file = "LICENSE" }
+keywords = ["emissions", "ghg", "mrv", "ghgrp", "subpart-w", "eu-ets", "mrV", "methane", "flaring"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: Other/Proprietary License",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Financial and Insurance Industry",
+]
+
+[project.scripts]
+haql-emission = "haql_emission.cli:main"
+
+[project.urls]
+Homepage = "https://no1mlengineer.github.io/"
+Issues = "mailto:no1mlengineer234@gmail.com"
+
+[tool.hatch.version]
+path = "haql_emission/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["haql_emission"]
+
+[dependencies]
+haql-qc = ">=0.4.1"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "ruff>=0.6.0",
+    "mypy>=1.10.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_redundant_casts = true
+warn_unused_ignores = true
+strict = false
+mypy_path = "../volve-qc"
+
+[[tool.mypy.overrides]]
+module = "haql_qc.*"
+ignore_errors = true

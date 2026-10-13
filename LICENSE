@@ -1,0 +1,54 @@
+45Q carbon-sequestration MRV packager — Proprietary License
+Copyright (c) 2026 haql
+
+All rights reserved.
+
+NOTICE: haql-45q is proprietary software. It depends on the haql-qc package,
+which is also proprietary; running either requires a license key issued by the
+Licensor, and the restrictions in Section 2 apply to the source as well as the
+binary.
+
+------------------------------------------------------------------------------
+
+1. GRANT OF RIGHTS
+
+Subject to the terms below, the Licensor grants you a limited,
+non-exclusive, non-transferable, revocable right to use haql-45q (the
+"Software") solely for your own internal business operations. No other
+rights are granted.
+
+2. RESTRICTIONS
+
+You may not:
+  a) distribute, sublicense, or make the Software available to any third party
+     as a hosted service or otherwise, without the Licensor's prior written
+     consent;
+  b) remove, alter, or obscure any proprietary notices or license tokens;
+  c) use the Software to provide consulting or data-processing services to
+     third parties without a separate field-specific work agreement;
+  d) circumvent or attempt to circumvent the license verification;
+  e) resell findings produced by the Software as a product without the
+     Licensor's prior written consent.
+
+3. DISCLAIMER OF WARRANTY
+
+The Software is provided "as is", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose, and non-infringement.
+
+4. LIMITATION OF LIABILITY
+
+The Software does not generate regulator-specific filings and is not legal,
+accounting, or tax advice. The 45Q credit rate and Subpart RR timing values
+encoded here are transcribed from published statute and EPA guidance; the
+Operator remains solely responsible for the correctness of its own report,
+credit computation, and filings.
+
+5. TERMINATION
+
+This license terminates automatically if you breach any term, or upon expiry
+of the signed license token.
+
+6. GOVERNING LAW
+
+This license is governed by the laws of the State of Texas.
