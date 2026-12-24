@@ -289,8 +289,12 @@ def _cmd_run(args, today: date) -> int:
         "  critical={critical} high={high} medium={medium} low={low} "
         "info={info}".format(**sev)
     )
-    print(f"  allowance position {al['total_position_mt']:,.1f} t CO2e · "
-          f"penalty exposure €{al['total_penalty_eur']:,.0f}")
+    if al.get("applicable"):
+        print(f"  allowance position {al['total_position_mt']:,.1f} t CO2e · "
+              f"penalty exposure €{al['total_penalty_eur']:,.0f}")
+    else:
+        print(f"  allowance position not applicable to scheme "
+              f"{data.config.get('scheme') or 'unspecified'}")
     print(f"  fingerprint sha256={audit.input_sha256[:16]}…")
     if html_path:
         print(f"  emissions pack  -> {html_path}")

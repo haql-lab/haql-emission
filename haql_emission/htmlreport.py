@@ -142,12 +142,19 @@ def render_html(pack: dict[str, Any]) -> str:
 
     parts.append("<h2>Allowance position</h2>")
     al = pack.get("allowances", {})
+    if not al.get("applicable"):
+        parts.append("<p>Allowance surrender and excess-emissions penalties "
+                     "apply to EU ETS schemes only; this pack's scheme is "
+                     f"{_esc(str(pack.get('facility', {}).get('scheme') or 'unspecified'))}.</p>")
+        al = {"entries": [], "total_position_mt": 0.0, "total_penalty_eur": 0.0,
+              "penalty_rate_eur_per_t": 0.0}
     pos = al.get("total_position_mt", 0.0)
     pen = al.get("total_penalty_eur", 0.0)
-    parts.append(
-        f"<p class='big'>{_esc_num(pos, 1)} t CO2e position "
-        f"<span class='muted'>· penalty exposure €{pen:,.0f} "
-        f"@ €{_esc_num(al.get('penalty_rate_eur_per_t', 0), 0)}/t</span></p>")
+    if pack.get("allowances", {}).get("applicable"):
+        parts.append(
+            f"<p class='big'>{_esc_num(pos, 1)} t CO2e position "
+            f"<span class='muted'>· penalty exposure €{pen:,.0f} "
+            f"@ €{_esc_num(al.get('penalty_rate_eur_per_t', 0), 0)}/t</span></p>")
     al_rows = []
     for e in al.get("entries", []):
         al_rows.append([

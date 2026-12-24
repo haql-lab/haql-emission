@@ -54,6 +54,21 @@ class AllowanceSchedule:
         return sum(e.penalty_eur for e in self.entries)
 
 
+def scheme_is_ets(config: dict) -> bool:
+    """True when the configured reporting scheme is an emissions-trading scheme.
+
+    Allowance surrender and excess-emissions penalties are EU ETS concepts.
+    A GHGRP facility has no allowance position, so treating its verified
+    emissions as an un-surrendered deficit would be a false critical finding.
+    """
+    scheme = str(config.get("scheme") or "").strip().lower()
+    if scheme:
+        return "ets" in scheme
+    # Backward-compatible inference for configs written before `scheme` was
+    # documented: only an explicit surrender quantity marks an ETS pack.
+    return config.get("allowances_surrendered") is not None
+
+
 def _float_or_none(value) -> float | None:
     if value is None:
         return None

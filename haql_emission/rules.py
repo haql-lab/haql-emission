@@ -374,10 +374,38 @@ def em220_reporting_deadline(ctx: EmissionContext) -> Iterable[Issue]:
     d = ghgrp_due(yr)
     if d.days_remaining() >= 0:
         return
+
+    # Public annual reports are filing evidence.  A historical reporting year
+    # must not be labelled "not filed" merely because today's date is past the
+    # deadline.  Without explicit evidence, report the missing filing proof
+    # instead of asserting non-filing.
+    filed = ctx.data.config.get("report_filed") is True
+    filed_date = ctx.data.config.get("report_filed_date")
+    if not filed and filed_date:
+        try:
+            from datetime import date as _date
+            _date.fromisoformat(str(filed_date).strip())
+            filed = True
+        except (TypeError, ValueError):
+            filed = False
+    if filed:
+        return
+
+    scheme = str(ctx.data.config.get("scheme") or "").strip().lower()
+    if "ghgrp" in scheme:
+        label = "GHGRP annual report"
+    elif "ets" in scheme:
+        label = "EU ETS annual emissions report"
+    else:
+        label = "annual GHG report"
     yield _issue("EM220_REPORTING_DEADLINE", Severity.MEDIUM,
-                 f"GHGRP annual report for {yr} was due {d.due.isoformat()} "
-                 "and is not filed",
+                 f"{label} for {yr} was due {d.due.isoformat()} and no "
+                 "filing evidence is recorded in config",
                  date=str(yr),
+                 expected="report_filed: true, or a valid report_filed_date "
+                          "(ISO date), once the annual report has been filed",
+                 suggestion="record the filing evidence in config.json or "
+                            "remove the stale reporting year",
                  context={"deadline": d.due.isoformat(), "note": d.note})
 
 
@@ -427,6 +455,9 @@ def em240_inventory_mismatch(ctx: EmissionContext) -> Iterable[Issue]:
          description="Verified emissions exceed surrendered allowances",
          default_severity=Severity.CRITICAL)
 def em300_allowance_deficit(ctx: EmissionContext) -> Iterable[Issue]:
+    from .allowances import scheme_is_ets
+    if not scheme_is_ets(ctx.data.config):
+        return
     for e in ctx.allowances.entries:
         if e.position_mt < 0:
             yield _issue("EM300_ALLOWANCE_DEFICIT", Severity.CRITICAL,
@@ -466,6 +497,9 @@ def em301_no_allowances(ctx: EmissionContext) -> Iterable[Issue]:
          description="Excess-emissions penalty exposure above zero",
          default_severity=Severity.HIGH)
 def em302_penalty_exposure(ctx: EmissionContext) -> Iterable[Issue]:
+    from .allowances import scheme_is_ets
+    if not scheme_is_ets(ctx.data.config):
+        return
     for e in ctx.allowances.entries:
         if e.penalty_eur > 0:
             yield _issue("EM302_PENALTY_EXPOSURE", Severity.HIGH,
@@ -509,7 +543,9 @@ def _build_context(data: _ing.EmissionData) -> EmissionContext:
         data.monitoring.rows, years,
     ))
     combustion = combustion_report(data.flare.rows, data.vent.rows)
-    allowances = compute_allowances(emissions, data.config)
+    from .allowances import AllowanceSchedule, scheme_is_ets
+    allowances = (compute_allowances(emissions, data.config)
+                  if scheme_is_ets(data.config) else AllowanceSchedule())
 
     return EmissionContext(
         data=data,

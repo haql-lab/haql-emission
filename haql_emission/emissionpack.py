@@ -108,6 +108,7 @@ def build_emission_pack(
             "complete": coverage.complete,
         },
         "allowances": {
+            "applicable": bool(allowances.entries),
             "penalty_rate_eur_per_t": allowances.penalty_rate,
             "entries": [
                 {

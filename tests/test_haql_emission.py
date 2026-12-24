@@ -344,6 +344,44 @@ class TestRules(unittest.TestCase):
         found = _em(run_all(data))
         self.assertIn("EM301_NO_ALLOWANCES_RECORDED", found)
 
+    def test_em220_historical_report_requires_filing_evidence(self) -> None:
+        data = _facility(
+            Path(tempfile.mkdtemp()), activity=_row(),
+            config={"reporting_year": 2023, "scheme": "ghgrp"},
+        )
+        found = _em(run_all(data))
+        self.assertEqual(len(found.get("EM220_REPORTING_DEADLINE", [])), 1)
+        data.config["report_filed"] = True
+        found = _em(run_all(data))
+        self.assertNotIn("EM220_REPORTING_DEADLINE", found)
+        del data.config["report_filed"]
+        data.config["report_filed_date"] = "2024-03-28"
+        found = _em(run_all(data))
+        self.assertNotIn("EM220_REPORTING_DEADLINE", found)
+
+    def test_em220_invalid_filing_date_does_not_suppress(self) -> None:
+        data = _facility(
+            Path(tempfile.mkdtemp()), activity=_row(),
+            config={"reporting_year": 2023, "scheme": "ets",
+                    "report_filed_date": "not-a-date"},
+        )
+        found = _em(run_all(data))
+        self.assertIn("EM220_REPORTING_DEADLINE", found)
+
+    def test_ghgrp_has_no_allowance_deficit_or_penalty(self) -> None:
+        data = _facility(
+            Path(tempfile.mkdtemp()), activity=_row(),
+            monitoring=[["2023", str(q), "m", "1000", "1000"]
+                        for q in range(1, 5)],
+            config={"reporting_year": 2023, "scheme": "ghgrp",
+                    "report_filed": True},
+        )
+        ctx = _build_context(data)
+        self.assertEqual(ctx.allowances.entries, [])
+        found = _em(run_all(data))
+        self.assertNotIn("EM300_ALLOWANCE_DEFICIT", found)
+        self.assertNotIn("EM302_PENALTY_EXPOSURE", found)
+
     def test_unknown_rule_rejected(self) -> None:
         data = _facility(Path(tempfile.mkdtemp()), activity=_row())
         with self.assertRaises(KeyError):
